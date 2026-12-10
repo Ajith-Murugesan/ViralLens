@@ -1,8 +1,12 @@
+import { createAuth, createAuthHandlers } from "./auth.ts";
 import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
+import { createDatabasePool } from "./database.ts";
 
 const config = loadConfig();
-const app = createApp(config);
+const database = createDatabasePool(config);
+const auth = createAuth(config, database);
+const app = createApp(config, createAuthHandlers(auth));
 
 const server = app.listen(config.API_PORT, config.API_HOST, () => {
   console.info(
@@ -12,11 +16,13 @@ const server = app.listen(config.API_PORT, config.API_HOST, () => {
 
 function shutdown(signal: NodeJS.Signals) {
   console.info(`Received ${signal}; shutting down ViralLens API.`);
-  server.close((error) => {
+  server.close(async (error) => {
     if (error) {
       console.error("API shutdown failed.", error);
       process.exitCode = 1;
     }
+
+    await database.end();
   });
 }
 

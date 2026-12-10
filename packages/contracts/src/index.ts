@@ -5,6 +5,7 @@ export const requestIdSchema = z.uuid();
 export const apiErrorCodeSchema = z.enum([
   "INTERNAL_ERROR",
   "NOT_FOUND",
+  "UNAUTHORIZED",
   "VALIDATION_ERROR",
 ]);
 

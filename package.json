@@ -11,6 +11,11 @@
   ],
   "scripts": {
     "build": "npm run build -w @virallens/contracts && npm run build -w @virallens/api && npm run build -w @virallens/worker && npm run build -w @virallens/web",
+    "db:create": "npm run db:create -w @virallens/api",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w @virallens/api",
+    "db:setup": "npm run db:create && npm run db:migrate",
+    "db:up": "docker compose up -d postgres",
     "dev": "concurrently --kill-others-on-fail --names api,worker,web \"npm run dev -w @virallens/api\" \"npm run dev -w @virallens/worker\" \"npm run dev -w @virallens/web\"",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

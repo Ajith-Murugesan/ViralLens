@@ -6,9 +6,10 @@ import express from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 
+import type { AuthHandlers } from "./auth.ts";
 import type { ApiConfig } from "./config.ts";
 
-export function createApp(config: ApiConfig) {
+export function createApp(config: ApiConfig, authHandlers: AuthHandlers) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -16,9 +17,11 @@ export function createApp(config: ApiConfig) {
   app.use(
     cors({
       credentials: true,
+      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
       origin: config.CORS_ORIGIN,
     }),
   );
+  app.all("/api/auth/*splat", authHandlers.nodeHandler);
   app.use(express.json({ limit: "1mb" }));
   app.use(
     pinoHttp({
@@ -41,6 +44,26 @@ export function createApp(config: ApiConfig) {
     };
 
     response.status(200).json(body);
+  });
+
+  app.get("/api/me", async (request, response) => {
+    const session = await authHandlers.getSession(request.headers);
+    if (!session) {
+      const body: ApiError = {
+        error: {
+          code: "UNAUTHORIZED",
+          message: "Authentication is required.",
+          requestId: String(request.id),
+        },
+      };
+
+      response.status(401).json(body);
+      return;
+    }
+
+    response.status(200).json({
+      user: session.user,
+    });
   });
 
   app.use((request, response) => {

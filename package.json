@@ -1,0 +1,24 @@
+{
+  "name": "virallens",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @virallens/contracts && npm run build -w @virallens/api && npm run build -w @virallens/worker && npm run build -w @virallens/web",
+    "dev": "concurrently --kill-others-on-fail --names api,worker,web \"npm run dev -w @virallens/api\" \"npm run dev -w @virallens/worker\" \"npm run dev -w @virallens/web\"",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck -w @virallens/contracts && npm run typecheck -w @virallens/api && npm run typecheck -w @virallens/worker && npm run typecheck -w @virallens/web"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3"
+  }
+}
